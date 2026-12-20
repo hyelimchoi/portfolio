@@ -1,0 +1,23 @@
+# Lim Choi, Mobility HMI Designer (Shanghai)
+
+> Lim Choi is a senior HMI and UI/UX designer based in Shanghai. Instrument clusters and vehicle interfaces for Segway-Ninebot electric motorcycles, scooters and powersports vehicles, after 15 years of product design in Korea, Japan (LINE) and China.
+
+Lim Choi (also Hyelim Choi) is a senior HMI and UI/UX designer at Segway-Ninebot in Shanghai, China. She designs instrument clusters and vehicle interfaces for electric motorcycles, scooters and powersports vehicles, from concept vehicles to production models, and builds the design system behind them: direction, icons, typefaces and motion. Her instrument cluster HMI is in mass production on the Ninebot M1, M3, M5, N, Q1, Q3 and E7. She designed the Segway HMI system developed on the SSEC motorcycle, and the HMI and HUD of the concept vehicles in the Segway-Ninebot concept film. She is a UI designer who also works in 3D and video. Before mobility she spent ten years in Tokyo as a product designer, at LINE and at the startup LET, and started in spatial design in Seoul. Languages: Korean, English, Japanese, Chinese. Contact: through the About page or https://www.linkedin.com/in/lim-choi-21912183/
+
+## Selected work
+- [SSEC · Ground Energy](https://hyelimchoi.github.io/portfolio/projects/04/): The first HMI system for Segway's motorcycle line, developed on one vehicle, SSEC.
+- [Flow: Concept Vehicle, 2050](https://hyelimchoi.github.io/portfolio/projects/03/): HUD and HMI for a concept vehicle in a Ninebot film set in 2050. Flow is the clean, enforced city.
+- [Flaw: Concept Vehicle, 2050](https://hyelimchoi.github.io/portfolio/projects/19/): HUD and HMI for a concept vehicle in a Ninebot film set in 2050. Flaw is the rough city of the people who hack the system.
+- [Unified Handle Icons](https://hyelimchoi.github.io/portfolio/projects/08/): The handlebar switch icons of Segway and Ninebot, unified on one grid.
+- [Segway Sans](https://hyelimchoi.github.io/portfolio/projects/09/): A typeface made so the first Segway HMI could be shown as one package.
+- [Segway Powersports Boot Intro](https://hyelimchoi.github.io/portfolio/projects/20/): One boot intro shared by Segway's powersports models, in a 2025 and a 2026 version.
+- [Segway Global Store](https://hyelimchoi.github.io/portfolio/projects/11/): Global e-commerce store for Segway: raising a finished demo to release quality.
+- [M Series](https://hyelimchoi.github.io/portfolio/projects/07/): Cluster for the Ninebot M5. What is emphasised changes with the riding mode.
+- [Q Series](https://hyelimchoi.github.io/portfolio/projects/06/): 4.3-inch cluster for the Ninebot Q2 and Q5.
+- [LET: Sustainable E-commerce](https://hyelimchoi.github.io/portfolio/projects/15/): An e-commerce service in Japan made to reduce food loss. I designed it from the first build, and ran two subscription projects with recorded results.
+- [LINE MUSIC](https://hyelimchoi.github.io/portfolio/projects/14/): The music-taste page, a campaign page and the landing page.
+
+## About
+- [About and résumé](https://hyelimchoi.github.io/portfolio/about.html): profile, experience, how she works
+- [All work](https://hyelimchoi.github.io/portfolio/archive.html): HMI, product design, websites, brand, exhibition, immersive spaces
+- [Essays](https://hyelimchoi.github.io/portfolio/essays.html): fifteen years in three countries
