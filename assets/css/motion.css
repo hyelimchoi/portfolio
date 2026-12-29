@@ -15,13 +15,13 @@
 .mo-intro{display:none}
 html.intro-on .mo-intro{display:flex;position:fixed;inset:0;z-index:300;background:#000;color:#f3efe4;align-items:center;justify-content:center;padding:0 clamp(16px,6vw,96px);text-transform:none;cursor:pointer;transition:transform .85s cubic-bezier(.76,0,.24,1)}
 html.intro-on.intro-out .mo-intro{transform:translateY(-100%)}
-.mo-intro::before{content:"";position:absolute;left:0;right:0;top:0;bottom:14vh;background:linear-gradient(to bottom,#01020d 0%,#06125c 45%,#1438d8 86%,#7fa0ff 100%);transform:scaleY(0);transform-origin:50% 100%;animation:mo-cyc 1.5s cubic-bezier(.76,0,.24,1) .45s forwards,mo-snap .01s linear var(--snap) forwards}
-.mo-intro::after{content:"";position:absolute;left:0;right:0;bottom:14vh;height:2px;background:#fff;box-shadow:0 0 18px 2px rgba(190,210,255,.9);transform:scaleX(0);animation:mo-line .6s cubic-bezier(.76,0,.24,1) .05s forwards}
+.mo-intro::before{content:"";position:absolute;left:0;right:0;top:0;bottom:14vh;background:linear-gradient(to bottom,#000 0%,#0b0b0b 40%,#2a2a2a 80%,#8c8c8c 97%,#dcdcdc 100%);transform:scaleY(0);transform-origin:50% 100%;animation:mo-cyc 1.5s cubic-bezier(.76,0,.24,1) .45s forwards,mo-snap .01s linear var(--snap) forwards}
+.mo-intro::after{content:"";position:absolute;left:0;right:0;bottom:14vh;height:2px;background:#fff;box-shadow:0 0 18px 2px rgba(255,255,255,.85);transform:scaleX(0);animation:mo-line .6s cubic-bezier(.76,0,.24,1) .05s forwards}
 @keyframes mo-cyc{to{transform:none}}
 @keyframes mo-line{to{transform:none}}
-@keyframes mo-snap{to{background:#ffd500}}
+@keyframes mo-snap{to{background:#fff}}
 .mo-intro svg{position:relative;z-index:1;display:block;margin:0 auto 12vh;width:min(100%,calc((100vh - 21vh - 36px)*var(--ar)));height:auto;overflow:visible;fill:#fff;animation:mo-ink .01s linear var(--snap) forwards}
-@keyframes mo-ink{to{fill:#050505}}
+@keyframes mo-ink{to{fill:#000}}
 .mo-intro path{opacity:0;clip-path:inset(-6% 100% -6% -6%);animation:mo-write .13s linear var(--t) forwards}
 .mo-intro path.x{animation:mo-write .13s linear var(--t) forwards,mo-hide .01s linear var(--h) forwards}
 @keyframes mo-write{0%{opacity:1;clip-path:inset(-6% 100% -6% -6%)}100%{opacity:1;clip-path:inset(-6% -6% -6% -6%)}}
