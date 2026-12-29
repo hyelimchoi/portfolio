@@ -15,11 +15,9 @@
 .mo-intro{display:none}
 html.intro-on .mo-intro{display:flex;position:fixed;inset:0;z-index:300;background:#fff;color:#111;align-items:center;padding:0 clamp(16px,6vw,96px);text-transform:none;cursor:pointer;transition:transform .85s cubic-bezier(.76,0,.24,1)}
 html.intro-on.intro-out .mo-intro{transform:translateY(-100%)}
-.mo-intro p{margin:0;font-size:clamp(28px,5vw,80px);line-height:1.06;letter-spacing:-.045em;font-weight:400;max-width:17em}
-.mo-intro .l{display:block;overflow:hidden;padding-bottom:.14em}
-.mo-intro .l>i{display:block;font-style:normal;transform:translateY(112%);animation:mo-up .8s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*380ms + 150ms)}
-.mo-intro .l.s{font-size:max(15px,.34em);letter-spacing:-.01em;line-height:1.3;margin-top:1.6em;color:#6b6b6b}
-.mo-intro .l.s>i{animation-delay:1750ms}
+.mo-intro svg{display:block;width:min(100%,1100px);height:auto;overflow:visible;fill:#111}
+.mo-intro path{opacity:0;clip-path:inset(-6% 100% -6% -6%);animation:mo-write .17s cubic-bezier(.3,.1,.3,1) var(--t) forwards}
+@keyframes mo-write{0%{opacity:1;clip-path:inset(-6% 100% -6% -6%)}100%{opacity:1;clip-path:inset(-6% -6% -6% -6%)}}
 @keyframes mo-up{to{transform:none}}
 .mo-intro small{position:absolute;left:clamp(16px,6vw,96px);right:clamp(16px,6vw,96px);bottom:22px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6b6b;opacity:0;animation:mo-fade .6s ease .9s forwards}
 @keyframes mo-fade{to{opacity:1}}

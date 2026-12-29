@@ -20,7 +20,7 @@
     var done=false,t;
     var out=function(){if(done)return;done=true;clearTimeout(t);H.classList.add('intro-out');setTimeout(watch,250);
       setTimeout(function(){H.classList.remove('intro-on');H.classList.remove('intro-out');if(I.parentNode)I.parentNode.removeChild(I)},900)};
-    t=setTimeout(out,3700);
+    t=setTimeout(out,+I.getAttribute('data-ms')||4500);
     ['click','keydown','wheel','touchstart'].forEach(function(ev){addEventListener(ev,out,{once:true,passive:true})});
   } else watch();
   /* the clicked thumbnail becomes the hero of the next page (browsers with cross-document view transitions) */
