@@ -1,0 +1,48 @@
+/* Motion layer. See site/add_motion.py. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .22s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .55s cubic-bezier(.16,1,.3,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-10px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(16px)}}
+::view-transition-group(hero){animation-duration:.65s;animation-timing-function:cubic-bezier(.76,0,.24,1)}
+::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:cover}
+::view-transition-group(hdr){animation:none}
+.hero{view-transition-name:hero}
+.hdr{view-transition-name:hdr}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* intro, home only, once a session */
+.mo-intro{display:none}
+html.intro-on .mo-intro{display:flex;position:fixed;inset:0;z-index:300;background:#fff;color:#111;align-items:center;padding:0 clamp(16px,6vw,96px);text-transform:none;cursor:pointer;transition:transform .85s cubic-bezier(.76,0,.24,1)}
+html.intro-on.intro-out .mo-intro{transform:translateY(-100%)}
+.mo-intro p{margin:0;font-size:clamp(34px,6.4vw,104px);line-height:1.02;letter-spacing:-.05em;font-weight:400;max-width:11em}
+.mo-intro b{font-weight:400;color:#dd0000}
+.mo-intro .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em 0;margin-bottom:-.14em}
+.mo-intro .w>i{display:inline-block;font-style:normal;transform:translateY(112%);animation:mo-up .8s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*75ms + 120ms)}
+@keyframes mo-up{to{transform:none}}
+.mo-intro small{position:absolute;left:clamp(16px,6vw,96px);right:clamp(16px,6vw,96px);bottom:22px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6b6b;opacity:0;animation:mo-fade .6s ease .9s forwards}
+@keyframes mo-fade{to{opacity:1}}
+
+/* entrance: text rises, figures wipe open, tiles and strip cases come in one after another */
+html.mo .stage .lead,html.mo .stage .sub,html.mo .stage .ct,html.mo .sbar,html.mo main.page>.kick,html.mo main.page>h1,html.mo main.page>.lede,html.mo main.page>.dek,html.mo main.page>p,html.mo main.page>.sub,html.mo .desc .dl>*,html.mo .bt .bh,html.mo .sec,html.mo .grp .gh,html.mo .ebody,html.mo .cols,html.mo .elist a,html.mo .rows a,html.mo .enav a,html.mo .pn a,html.mo .foot .big,html.mo .hero .copy>div>*{transition:opacity .7s ease var(--d,0ms),transform .9s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+html.mo .stage .lead:not(.in),html.mo .stage .sub:not(.in),html.mo .stage .ct:not(.in),html.mo .sbar:not(.in),html.mo main.page>.kick:not(.in),html.mo main.page>h1:not(.in),html.mo main.page>.lede:not(.in),html.mo main.page>.dek:not(.in),html.mo main.page>p:not(.in),html.mo main.page>.sub:not(.in),html.mo .desc .dl>*:not(.in),html.mo .bt .bh:not(.in),html.mo .sec:not(.in),html.mo .grp .gh:not(.in),html.mo .ebody:not(.in),html.mo .cols:not(.in),html.mo .elist a:not(.in),html.mo .rows a:not(.in),html.mo .enav a:not(.in),html.mo .pn a:not(.in),html.mo .foot .big:not(.in),html.mo .hero .copy>div>*:not(.in){opacity:0;transform:translateY(22px)}
+html.mo .bt .bf .fg,html.mo .media figure,html.mo .smedia figure{position:relative}
+html.mo .bt .bf .fg::after,html.mo .media figure::after,html.mo .smedia figure::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleY(0);transform-origin:50% 100%;transition:transform 1s cubic-bezier(.76,0,.24,1) var(--d,0ms);pointer-events:none;z-index:3}
+html.mo .bt .bf .fg:not(.in)::after,html.mo .media figure:not(.in)::after,html.mo .smedia figure:not(.in)::after{transform:scaleY(1);transition:none}
+html.mo .tiles .tile,html.mo .tn a,html.mo .cards .card{transition:opacity .7s ease var(--d,0ms),transform .9s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+html.mo .tiles .tile:not(.in),html.mo .tn a:not(.in),html.mo .cards .card:not(.in){opacity:0;transform:translateY(30px)}
+html.mo .strip .case{transition:opacity .8s ease var(--d,0ms),transform 1.1s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+html.mo .strip .case:not(.in){opacity:0;transform:translateX(72px)}
+html.mo .hero>picture>img,html.mo .hero>img,html.mo .hero>video{animation:mo-hero 1.6s cubic-bezier(.16,1,.3,1) both}
+@keyframes mo-hero{from{transform:scale(1.05)}}
+
+/* hover */
+.tile .img>img,.tile .img>video,.case .img>img,.case .img>video,.card .img>img{transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .35s ease}
+@media (hover:hover){.tile:hover .img>img,.tile:hover .img>video,a.case:hover .img>img,a.case:hover .img>video,.card:hover .img>img{transform:scale(1.035)}
+ .hdr nav a{position:relative}
+ .hdr nav a::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.76,0,.24,1)}
+ .hdr nav a:hover::after,.hdr nav a[aria-current]::after{transform:scaleX(1);transform-origin:left}
+ .hdr nav a:hover{opacity:1!important}}
+:focus-visible{outline:2px solid #111;outline-offset:3px}
+.skip{position:fixed;left:8px;top:-60px;z-index:400;background:#111;color:#fff;padding:10px 14px;font-size:13px;text-transform:none;transition:top .2s}
+.skip:focus{top:8px}
