@@ -20,7 +20,11 @@
     var done=false,t;
     var out=function(){if(done)return;done=true;clearTimeout(t);H.classList.add('intro-out');setTimeout(watch,250);
       setTimeout(function(){H.classList.remove('intro-on');H.classList.remove('intro-out');if(I.parentNode)I.parentNode.removeChild(I)},900)};
-    t=setTimeout(out,2400);
+    var R=document.getElementById('mo-rot'),ws=R?R.getAttribute('data-w').split('|'):[],k=0,box=R&&R.parentNode;
+    var step=function(){if(done)return;k++;if(k>=ws.length){t=setTimeout(out,1100);return}
+      box.style.animation='none';box.style.transform='translateY(112%)';void box.offsetWidth;R.textContent=ws[k];
+      box.style.animation='mo-up .5s cubic-bezier(.16,1,.3,1) forwards';t=setTimeout(step,680)};
+    t=setTimeout(step,1500);
     ['click','keydown','wheel','touchstart'].forEach(function(ev){addEventListener(ev,out,{once:true,passive:true})});
   } else watch();
   /* the clicked thumbnail becomes the hero of the next page (browsers with cross-document view transitions) */
