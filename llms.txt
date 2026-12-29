@@ -10,7 +10,7 @@ Lim Choi (also Hyelim Choi) is a senior HMI and UI/UX designer at Segway-Ninebot
 - [Flaw: Concept Vehicle, 2050](https://hyelimchoi.github.io/portfolio/projects/19/): HUD and HMI for a concept vehicle in a Ninebot film set in 2050. Flaw is the rough city of the people who hack the system.
 - [Unified Handle Icons](https://hyelimchoi.github.io/portfolio/projects/08/): The handlebar switch icons of Segway and Ninebot, unified on one grid.
 - [Segway Sans](https://hyelimchoi.github.io/portfolio/projects/09/): A typeface made so the first Segway HMI could be shown as one package.
-- [Segway Powersports Boot Intro](https://hyelimchoi.github.io/portfolio/projects/20/): One boot intro shared by Segway's powersports models, in a 2025 and a 2026 version.
+- [Segway Powersports Boot Intro](https://hyelimchoi.github.io/portfolio/projects/20/): One boot intro shared by Segway's powersports models, made in 2025.
 - [Segway Global Store](https://hyelimchoi.github.io/portfolio/projects/11/): Global e-commerce store for Segway: raising a finished demo to release quality.
 - [M Series](https://hyelimchoi.github.io/portfolio/projects/07/): Cluster for the Ninebot M5. What is emphasised changes with the riding mode.
 - [Q Series](https://hyelimchoi.github.io/portfolio/projects/06/): 4.3-inch cluster for the Ninebot Q2 and Q5.
