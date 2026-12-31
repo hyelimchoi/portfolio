@@ -1,0 +1,12 @@
+/* Language switch. See site/add_i18n.py. */
+.lang{display:inline-flex;gap:10px;margin-left:22px;vertical-align:baseline}
+.lang button{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;color:inherit;opacity:.5;text-transform:none}
+.lang button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.lang button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (hover:hover){.lang button:hover{opacity:1}}
+@media (max-width:700px){.lang{display:flex;margin:18px 0 0;gap:18px}}
+html[lang=ko] body{font-family:"Helvetica Neue","Inter","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Helvetica,Arial,sans-serif;word-break:keep-all}
+html[lang=ja] body{font-family:"Helvetica Neue","Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,Helvetica,Arial,sans-serif;line-break:strict}
+html[lang=ko] h1,html[lang=ja] h1,html[lang=ko] .intro,html[lang=ja] .intro,html[lang=ko] .dek,html[lang=ja] .dek{letter-spacing:-.01em;line-height:1.32}
+html[lang=ko] p,html[lang=ja] p,html[lang=ko] dd,html[lang=ja] dd{letter-spacing:0}
+.i18n-note{margin:14px 0 0;font-size:13px;color:#6b6b6b;text-transform:none;letter-spacing:0}
