@@ -1,6 +1,6 @@
 /* Language switch. See site/add_i18n.py. */
 (function(){
-  var S=document.currentScript,B=S.getAttribute('data-base')||'',Q=".hdr nav a,.foot .k,.pn small,.enav small,.vt,h1.lead,p.sub,.gh h2,.gh p,main.page>h1,main.page>.dek,main.page>.kick,.cols h2,.cols p,.cols dt,.cols dd,.cols li,.desc .intro,.kp h3,.kp p,dl.meta dt,dl.meta dd,.bh .k,.elist small,.elist .d,.rows small,.rows .d,.elist span,.rows span",KEY='lc_lang',LS=['en','ko','ja'],orig=new Map(),cache={};
+  var S=document.currentScript,B=S.getAttribute('data-base')||'',Q=".hdr nav a,.allw a,.foot .k,.pn small,.enav small,.vt,h1.lead,p.sub,.gh h2,.gh p,main.page>h1,main.page>.dek,main.page>.kick,.cols h2,.cols p,.cols dt,.cols dd,.cols li,.desc .intro,.kp h3,.kp p,dl.meta dt,dl.meta dd,.bh .k,.elist small,.elist .d,.rows small,.rows .d,.elist span,.rows span",KEY='lc_lang',LS=['en','ko','ja'],orig=new Map(),cache={};
   var NOTE={ko:'\uc694\uc57d\uc740 \ud55c\uad6d\uc5b4\ub85c, \ubcf8\ubb38\uc740 \uc601\uc5b4\ub85c \uc81c\uacf5\ub429\ub2c8\ub2e4.',ja:'\u8981\u7d04\u306f\u65e5\u672c\u8a9e\u3001\u672c\u6587\u306f\u82f1\u8a9e\u3067\u3059\u3002'};
   function norm(e){return e.innerHTML.replace(/\s+/g,' ').trim()}
   function els(){return [].filter.call(document.querySelectorAll(Q),function(e){return !e.querySelector('h1,h2,h3,p,li,dt,dd,div,section,small')})}
