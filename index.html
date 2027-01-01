@@ -33,11 +33,11 @@
 </style></head>
 <body>
 <style>
-#reel26{position:relative;width:100%;margin-top:56px;flex:none;background:black;color:white;aspect-ratio:2/1}
+#reel26{position:relative;width:100%;margin-top:0;flex:none;background:black;color:white;aspect-ratio:2/1}
 #reel26 video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
-#reel26 .tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom),calc(100% - 100svh + 72px));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101010cf;border:1px solid #ffffff40;border-radius:28px;backdrop-filter:blur(12px);white-space:nowrap}
+#reel26 .tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom),calc(100% - 100svh + 16px));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101010cf;border:1px solid #ffffff40;border-radius:28px;backdrop-filter:blur(12px);white-space:nowrap}
 #reel26 button{height:44px;padding:0 20px;font-size:12px;letter-spacing:.02em;text-transform:none}
-#reel26 .tools:before{content:"";order:1;height:14px;width:1px;background:#ffffff55}
+
 #sound26{order:2}
 #down26{order:3;display:grid;place-items:center;width:46px;height:44px;padding-right:4px;position:relative}
 #down26:before{content:"";position:absolute;left:0;height:14px;border-left:1px solid #ffffff55}
@@ -54,7 +54,19 @@
 #reel26[data-format="wide"]{aspect-ratio:16/9}
 #reel26[data-format="tall"]{aspect-ratio:9/16}
 @media(orientation:portrait){#reel26:not([data-format]){aspect-ratio:9/16}}
-@media(max-width:767px){#reel26{margin-top:52px}}
+body .hdr{background:transparent;color:white!important;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .36s ease,color .32s ease}
+body .hdr .name img{filter:brightness(0) invert(1);transition:filter .32s ease}
+body .hdr:is(.solid,.open){background:#fff;color:#111!important}
+body .hdr:is(.solid,.open) .name img{filter:none}
+#reel26:after{content:"";position:absolute;inset:0 0 auto;height:112px;pointer-events:none;background:linear-gradient(#000a,transparent);transition:opacity .36s}
+.hdr:is(.solid,.open) + main #reel26:after{opacity:0}
+#reel26 .tools{z-index:1}
+#reel26[data-format="tall"] .tools{bottom:max(38px,calc(100% - 100svh + 16px))}
+#intro26 .lead{max-width:24em;text-wrap:balance}
+#intro26 .sub{max-width:64ch;text-wrap:pretty}
+#intro26 .sub+.sub{margin-top:10px}
+@media(max-width:700px){#reel26:after{height:78px}}
+@media(prefers-reduced-motion:reduce){body .hdr,body .hdr .name img,#reel26:after{transition:none}}
 </style>
 <a class="skip" href="#content">Skip to content</a>
 <header class="hdr">
@@ -65,25 +77,30 @@
 <main id="content">
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
-<video playsinline loop preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
-<div class="tools"><button type="button" id="play26">Play</button><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
-<noscript><a href="assets/reel/cinema.mp4">Play showreel</a></noscript>
+<video playsinline loop tabindex="0" role="button" preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
+<div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
+<noscript><a href="assets/reel/edge26.mp4">Play showreel</a></noscript>
 </div>
 <script>
 (()=>{
- const box=document.getElementById('reel26'),v=box.querySelector('video'),sound=document.getElementById('sound26'),play=document.getElementById('play26');
+ const box=document.getElementById('reel26'),v=box.querySelector('video'),sound=document.getElementById('sound26'); 
+ const header=document.querySelector('.hdr');
+ const paintHeader=()=>header.classList.toggle('solid',window.scrollY>8);
+ paintHeader();
+ window.addEventListener('scroll',paintHeader,{passive:true});
+ window.addEventListener('pageshow',paintHeader);
  const link=navigator.connection;
  const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType));
  const portrait=matchMedia('(orientation:portrait)');
  let files,choice;
  function select(){
   const name=files[choice];
-  box.dataset.format=name.startsWith('tall')?'tall':name.startsWith('wide')?'wide':'cinema';
+  box.dataset.format=name.startsWith('tall')||name.startsWith('vertical')?'tall':name.startsWith('wide')?'wide':'cinema';
   v.src='assets/reel/'+name+'.mp4';
  }
  function layout(){
-  files=portrait.matches?['tall-hq','tall-hd','tall']:['cinema','cinema-lite','wide'];
-  choice=light?(portrait.matches?2:1):0;
+  files=portrait.matches?['vertical26','vertical26-lite']:['edge26','edge26-lite'];
+  choice=light?1:0;
   select();
  }
  let paused=false,visible=true,serial=0,wantsSound=true;
@@ -94,7 +111,7 @@
   intro.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
  };
  function sync(){
-  play.textContent=v.paused?'Play':'Pause';
+  v.setAttribute('aria-label',v.paused?'Play showreel':wantsSound&&v.muted?'Enable showreel sound':'Pause showreel');
   const waiting=wantsSound&&v.muted;
   sound.toggleAttribute('data-waiting',waiting);
   sound.textContent=waiting?(matchMedia('(pointer:coarse)').matches?'Tap for sound':'Click for sound'):v.muted?'Sound off':'Sound on';
@@ -115,7 +132,7 @@
   sync();
  }
  function stop(){serial++;v.pause();sync()}
- play.onclick=()=>{
+ function togglePlayback(){
   paused=!v.paused;
   if(paused)stop();else start();
  };
@@ -123,7 +140,8 @@
   wantsSound=v.muted;v.muted=!wantsSound;sync();
   if(!v.muted&&v.paused){paused=false;start()}
  };
- v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else play.click()};
+ v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else togglePlayback()};
+ v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}};
  v.onplay=v.onpause=v.onvolumechange=sync;
  v.onerror=()=>{
   if(choice<files.length-1){choice++;select();if(visible&&!paused)start()}else sync();
@@ -148,8 +166,9 @@
 })();
 </script>
 <div class="intro" id="intro26" tabindex="-1">
-<h1 class="lead">I’m an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai.</h1>
-<p class="sub">My work spans 15 years, from installations in Seoul to apps in Tokyo. Today, my instrument cluster designs are in production across several Ninebot series.</p>
+<h1 class="lead">I’m Lim Choi, an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai.</h1>
+<p class="sub">I started out in Seoul, designing interfaces for TVs and interactive installations. I moved to Tokyo to learn product design and Japanese at the same time. I ended up working in Japan for ten years, first at LINE, then at Metaps and LET.</p>
+<p class="sub">My favourite part of the job hasn’t changed much in 15 years. I like to see what happens after a design leaves my desk. At LET, I’d read app reviews and go back to the same screen the following week. These days, I’ll go and stand next to a bike to see if two icons I drew look right together on the handlebars.</p>
 <p class="ct"><a href="mailto:hyelimdesign@gmail.com">hyelimdesign@gmail.com</a><a href="https://www.linkedin.com/in/lim-choi-21912183/" rel="noopener" target="_blank">LinkedIn</a></p>
 </div>
 <div><div class="sbar"><span>Selected work</span><span class="ctl"><button aria-label="Previous work" class="ar" id="prev">←</button><button aria-label="Next work" class="ar" id="next">→</button></span></div>
