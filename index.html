@@ -12,86 +12,19 @@
 <style>@media(min-width:1025px) and (orientation:landscape){.stage{min-height:0;justify-content:flex-start}.sbar{margin-top:clamp(36px,8vh,108px)}}</style></head>
 <body>
 <style>
-html:has(#reel26[open]){overflow:hidden}
-#reel26{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:white;overflow:hidden;opacity:1;transition:opacity .52s ease}
-#reel26::backdrop{background:transparent}
-#reel26.leaving{opacity:0;pointer-events:none}
-#reel26 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#reel26 .tools{position:absolute;display:flex;align-items:center;left:50%;transform:translateX(-50%);bottom:max(6.8%,calc(env(safe-area-inset-bottom) + 14px));background:rgba(12,12,12,.78);border:1px solid #ffffff38;border-radius:48px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);white-space:nowrap}
-#reel26 button,#reel26 button:hover{opacity:.75}
-.stage .reelHero{display:grid;grid-template-columns:1fr 1.28fr;align-items:center;gap:5vw;margin:76px var(--pad) 0;text-transform:none}
-.reelHero .intro{padding:0}
-.reelHero .lead{font-size:clamp(30px,3.1vw,58px);line-height:1.06;text-wrap:balance}
-.reelHero .sub{max-width:43ch}
-.stage .sbar{margin-top:clamp(28px,5vh,72px)}
-#open26{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;background:#888;color:white;isolation:isolate;padding:0;text-decoration:none}
-#open26 img{display:block;object-fit:cover;width:100%;height:100%;filter:grayscale(100%);transition:transform .7s ease}
-#open26:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.59));pointer-events:none}
-#open26 .playDisc{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:clamp(50px,4.8vw,80px);aspect-ratio:1;border-radius:50%;background:#fff;color:#111;transition:background .25s,color .25s;z-index:2}
-#open26 .playDisc:before{content:"";width:23%;height:28%;margin-left:5%;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-#open26 .reelCaption{position:absolute;z-index:2;left:20px;right:20px;bottom:17px;display:flex;justify-content:space-between;align-items:center;font-size:15px;line-height:1.2;letter-spacing:0}
-#open26 .reelCaption span+span{font-size:12px;font-variant-numeric:tabular-nums}
-@media(hover:hover){#open26:hover img{transform:scale(1.035)}#open26:hover .playDisc{background:#dc0000;color:white}}
-@media(max-width:850px){.stage .reelHero{grid-template-columns:1fr;margin-top:72px;gap:22px}.reelHero .lead{font-size:clamp(26px,5.9vw,36px)}.reelHero .sub{max-width:none}.stage .sbar{margin-top:28px}#open26 .reelCaption{left:14px;right:14px;bottom:12px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){#open26 img,#open26 .playDisc{transition:none}}
-@media(prefers-reduced-motion:reduce){#reel26{transition:none}}
+#reel26{position:relative;width:100%;margin-top:56px;flex:none;background:black;color:white;aspect-ratio:16/9;max-height:calc(100svh - 56px)}
+#reel26 video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
+#reel26 .tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101010cf;border:1px solid #ffffff40;border-radius:28px;backdrop-filter:blur(12px);white-space:nowrap}
+#reel26 button{height:44px;padding:0 20px;font-size:12px;letter-spacing:.02em;text-transform:none}
+#reel26 .tools:before{content:"";order:1;height:14px;width:1px;background:#ffffff55}
+#sound26{order:2}
+#sound26:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff2929;margin-right:8px;vertical-align:2px}
+#sound26[aria-pressed=false]:before{background:white}
+.stage .intro{padding:clamp(30px,4vw,68px) var(--pad) 0}
+.stage .sbar{margin-top:clamp(32px,5vw,80px)}
+@media(orientation:portrait){#reel26{aspect-ratio:9/16}}
+@media(max-width:767px){#reel26{margin-top:52px;max-height:calc(100svh - 52px)}}
 </style>
-<dialog id="reel26" aria-label="2026 showreel">
-<video playsinline preload="none" aria-label="Lim Choi's 2026 HMI design showreel"></video>
-<button type="button" id="play26" hidden>Play showreel</button>
-<div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><span class="divider"></span><button type="button" id="skip26" autofocus>Close<span class="arrow" aria-hidden="true">×</span></button></div>
-<div class="meter" aria-hidden="true"></div>
-</dialog>
-<script>
-(function(){
- const q=id=>document.getElementById(id), modal=q('reel26'), v=modal.querySelector('video'), sound=q('sound26'), play=q('play26'), meter=modal.querySelector('.meter');
- if(!modal.showModal)return;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let timer,raf,attempt=0,leaving=false;
- function close(){
-  ++attempt;clearTimeout(timer);cancelAnimationFrame(raf);v.pause();v.removeAttribute('src');v.load();modal.close();leaving=false;
- }
- function leave(){
-  if(!modal.open||leaving)return;
-  leaving=true;clearTimeout(timer);modal.classList.add('leaving');
-  v.muted=true;setTimeout(close,reduced.matches?0:530);
- }
- function failed(){
-  if(!modal.open||leaving)return;
-  {play.hidden=false;play.textContent='Retry showreel'}
- }
- function progress(){
-  if(!modal.open||leaving)return;
-  if(v.duration)meter.style.transform='scaleX('+v.currentTime/v.duration+')';
-  raf=requestAnimationFrame(progress);
- }
- function start(){
-  if(modal.open)return;
-  const current=++attempt;modal.classList.remove('leaving');
-  v.muted=false;sound.textContent='Sound on';sound.setAttribute('aria-pressed','true');
-  play.hidden=true;play.textContent='Play showreel';meter.style.transform='scaleX(0)';
-  modal.showModal();
-  const link=navigator.connection;
-  const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType) || (link.downlink>0 && link.downlink<5));
-  const view=matchMedia('(orientation:portrait)').matches?'tall':'wide';
-  v.src='assets/reel/'+view+(light?'':'-hd')+'.mp4';
-  timer=setTimeout(failed,5000);
-  v.play().catch(()=>{if(current!==attempt||leaving)return;play.hidden=false;});
-  progress();
- }
- v.onplaying=()=>{clearTimeout(timer);play.hidden=true};
- v.onwaiting=()=>{clearTimeout(timer);timer=setTimeout(failed,5000)};
- v.onerror=()=>{if(v.hasAttribute('src'))failed()};
- v.onended=leave;
- play.onclick=()=>{if(v.error)v.load();v.play().catch(failed)};
- sound.onclick=()=>{v.muted=!v.muted;sound.textContent=v.muted?'Sound off':'Sound on';sound.setAttribute('aria-pressed',String(!v.muted));if(v.paused)v.play().catch(failed)};
- modal.addEventListener("keydown",()=>modal.classList.remove("initial"));q('skip26').onclick=leave;
- modal.oncancel=e=>{e.preventDefault();leave()};
- addEventListener('pagehide',()=>{if(modal.open)close()});
- document.addEventListener('DOMContentLoaded',()=>{q('open26').onclick=e=>{e.preventDefault();start()}});
-})();
-</script>
-
 <a class="skip" href="#content">Skip to content</a>
 <header class="hdr">
 <a aria-label="Lim Choi, home" class="name" href="index.html"><img alt="Lim Choi" src="assets/logo_limchoi.png"/></a>
@@ -100,16 +33,66 @@ html:has(#reel26[open]){overflow:hidden}
 </header>
 <main id="content">
 <section class="stage" id="stage">
-<div class="reelHero"><div class="intro">
+<div id="reel26" aria-label="2026 showreel" role="region">
+<video playsinline loop preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
+<div class="tools"><button type="button" id="play26">Play</button><button type="button" id="sound26" aria-pressed="true">Sound on</button></div>
+<noscript><a href="assets/reel/wide-hd.mp4">Play showreel</a></noscript>
+</div>
+<script>
+(()=>{
+ const box=document.getElementById('reel26'),v=box.querySelector('video'),sound=document.getElementById('sound26'),play=document.getElementById('play26');
+ const link=navigator.connection;
+ const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType) || (link.downlink>0 && link.downlink<5));
+ const base='assets/reel/'+(matchMedia('(orientation:portrait)').matches?'tall':'wide');
+ let paused=false,visible=true,serial=0;
+ function sync(){
+  play.textContent=v.paused?'Play':'Pause';
+  sound.textContent=v.muted?'Enable sound':'Sound on';
+  sound.setAttribute('aria-pressed',String(!v.muted));
+  sound.setAttribute('aria-label',v.muted?'Enable sound':'Mute sound');
+ }
+ async function start(){
+  const id=++serial;
+  if(v.error)v.load();
+  try{await v.play()}catch(err){
+   if(id!==serial||paused||!visible)return;
+   if(err.name==='NotAllowedError'&&!v.muted){
+    v.muted=true;sync();
+    try{await v.play()}catch{}
+   }
+  }
+  sync();
+ }
+ function stop(){serial++;v.pause();sync()}
+ play.onclick=()=>{
+  paused=!v.paused;
+  if(paused)stop();else start();
+ };
+ sound.onclick=()=>{
+  v.muted=!v.muted;sync();
+  if(!v.muted&&v.paused){paused=false;start()}
+ };
+ v.onclick=()=>{if(v.muted)sound.click();else play.click()};
+ v.onplay=v.onpause=v.onvolumechange=sync;
+ v.onerror=()=>{if(v.src.endsWith('-hd.mp4')){v.src=base+'.mp4';if(visible&&!paused)start()}else sync()};
+ v.src=base+(light?'':'-hd')+'.mp4';
+ v.muted=false;start();
+ function update(){
+  const r=box.getBoundingClientRect();
+  const next=!document.hidden&&r.bottom>0&&r.top<innerHeight;
+  if(visible===next)return;
+  visible=next;
+  if(!visible)stop();else if(!paused)start();
+ }
+ new IntersectionObserver(update).observe(box);
+ document.addEventListener('visibilitychange',update);
+})();
+</script>
+<div class="intro">
 <h1 class="lead">I’m an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai.</h1>
 <p class="sub">My work spans 15 years, from installations in Seoul to apps in Tokyo. Today, my instrument cluster designs are in production across several Ninebot series.</p>
 <p class="ct"><a href="mailto:hyelimdesign@gmail.com">hyelimdesign@gmail.com</a><a href="https://www.linkedin.com/in/lim-choi-21912183/" rel="noopener" target="_blank">LinkedIn</a></p>
 </div>
-<a id="open26" href="assets/reel/wide-hd.mp4" aria-label="Play 2026 showreel with sound" aria-haspopup="dialog">
-<img src="assets/reel/flow-cover.jpg" alt="" width="2000" height="1126" fetchpriority="high">
-<span class="playDisc" aria-hidden="true"></span>
-<span class="reelCaption"><span>Play showreel</span><span>2026 &nbsp; / &nbsp; 0:13</span></span>
-</a></div>
 <div><div class="sbar"><span>Selected work</span><span class="ctl"><button aria-label="Previous work" class="ar" id="prev">←</button><button aria-label="Next work" class="ar" id="next">→</button></span></div>
 <div aria-label="Selected work" class="strip" id="strip" tabindex="0"><div class="work-card"><a class="case" draggable="false" href="projects/04/index.html"><div class="ttl"><span>Segway X CRUISER: Ground Energy</span><span>Segway, EICMA 2026</span></div><div class="img"><img alt="Segway X CRUISER: Ground Energy" draggable="false" src="assets/thumbs/04.jpg"/><video class="pv auto" data-src="assets/previews/01.mp4" data-animated-src="assets/previews/mobile/01.webp" poster="assets/thumbs/04.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Segway X CRUISER: Ground Energy preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/02/index.html"><div class="ttl"><span>E7</span><span>Ninebot, production</span></div><div class="img"><img alt="E7" draggable="false" src="assets/thumbs/02.jpg"/><video class="pv auto" data-src="assets/previews/02.mp4" data-animated-src="assets/previews/mobile/02.webp" poster="assets/thumbs/02.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play E7 preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/07/index.html"><div class="ttl"><span>M Series</span><span>Ninebot, production</span></div><div class="img"><img alt="M Series" draggable="false" src="assets/thumbs/07.jpg"/><video class="pv auto" data-src="assets/previews/07.mp4" data-animated-src="assets/previews/mobile/07.webp" poster="assets/thumbs/07.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play M Series preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/08/index.html"><div class="ttl"><span>Unified Handle Icons</span><span>Segway, Ninebot, 2026</span></div><div class="img"><img alt="Unified Handle Icons" draggable="false" src="assets/thumbs/08.jpg"/><video class="pv auto" data-src="assets/previews/08.mp4" data-animated-src="assets/previews/mobile/08.webp" poster="assets/thumbs/08.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Unified Handle Icons preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/03/index.html"><div class="ttl"><span>Flow: Concept Vehicle, 2050</span><span>Ninebot, concept film, 2025</span></div><div class="img"><img alt="Flow: Concept Vehicle, 2050" draggable="false" src="assets/thumbs/03.jpg"/><video class="pv auto" data-src="assets/previews/03.mp4" data-animated-src="assets/previews/mobile/03.webp" poster="assets/thumbs/03.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Flow: Concept Vehicle, 2050 preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/19/index.html"><div class="ttl"><span>Flaw: Concept Vehicle, 2050</span><span>Ninebot, concept film, 2025</span></div><div class="img"><img alt="Flaw: Concept Vehicle, 2050" draggable="false" src="assets/thumbs/19.jpg"/><video class="pv auto" data-src="assets/previews/19.mp4" data-animated-src="assets/previews/mobile/19.webp" poster="assets/thumbs/19.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Flaw: Concept Vehicle, 2050 preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/09/index.html"><div class="ttl"><span>Segway Sans</span><span>Segway, 2026</span></div><div class="img"><img alt="Segway Sans" draggable="false" src="assets/thumbs/09.jpg"/><video class="pv auto" data-src="assets/previews/09.mp4" data-animated-src="assets/previews/mobile/09.webp" poster="assets/thumbs/09.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Segway Sans preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card"><a class="case" draggable="false" href="projects/11/index.html"><div class="ttl"><span>Segway Global Store</span><span>Segway, 2025</span></div><div class="img"><img alt="Segway Global Store" draggable="false" src="assets/thumbs/11.jpg"/><video class="pv auto" data-src="assets/previews/11.mp4" data-animated-src="assets/previews/mobile/11.webp" poster="assets/thumbs/11.jpg" autoplay="" loop="" muted="" playsinline="" webkit-playsinline="" preload="none" aria-hidden="true"></video></div></a><button type="button" class="preview-play" aria-label="Play Segway Global Store preview" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg><span>Play preview</span></button></div><div class="work-card archive-card"><a class="case" draggable="false" href="archive.html"><div class="ttl"><span>Archive</span><span>Apps, Web, Exhibition, Immersive</span></div><div class="img" style="background:var(--bg);display:grid;place-items:center"><span style="font-size:clamp(30px,3.6vw,52px);letter-spacing:-.04em;text-transform:lowercase">all work</span></div></a></div></div></div>
 </section>
