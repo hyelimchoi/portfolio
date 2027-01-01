@@ -104,7 +104,18 @@ html:has(#reel26[open]){overflow:hidden}
 </section>
 <p class="allw"><a href="archive.html">All 39 projects, by field</a></p> <section class="sec"><div><span class="k">Essays</span><h2>Fifteen years, three countries</h2></div><p>Spatial design in Seoul, product design in Tokyo, mobility HMI in Shanghai. What I chose at each turning point, and why.</p></section><div class="rows"><a href="essay-seoul.html"><span class="no">01</span><span class="t">How a tattooist became a GUI designer<small>Seoul, 2011 to 2015</small></span><span class="d">I tattooed, sold clothes online and nearly quit university. Then GUI design, d'strict, and why I left Korea.</span></a><a href="essay-tokyo.html"><span class="no">02</span><span class="t">Why our sale banners ended in !?<small>Japan, 2016 to 2025</small></span><span class="d">At LET, a red sale banner with a white outline made me reconsider what I thought looked good.</span></a><a href="essay-detour.html"><span class="no">03</span><span class="t">Freelance work and a first mobility project<small>Tokyo and Seoul, 2023 to 2025</small></span><span class="d">A simulator and a parking kiosk for the Kia EV9 got me thinking about designing for vehicles.</span></a><a href="essay-shanghai.html"><span class="no">04</span><span class="t">HMI at Segway-Ninebot<small>Shanghai, since 2025</small></span><span class="d">Two displays on the same bike put the same gauges on opposite sides. That was where I started.</span></a><a href="essay-constants.html"><span class="no">05</span><span class="t">How I work<small>2011 to now</small></span><span class="d">What a set of handlebar switches taught me about finishing a design.</span></a><a href="essay-context.html"><span class="no">06</span><span class="t">Three countries, three kinds of UX<small>Seoul, Tokyo and Shanghai</small></span><span class="d">How much explanation belongs on a screen? A few observations from LET, WeChat and Toss.</span></a></div><p class="allw"><a href="essays.html">All six essays</a></p>
 </main>
-<script src="assets/js/home.js?v=mobile-motion-3"></script>
+<script>
+(function(){
+ const reel=document.getElementById('reel26');
+ function gallery(){
+  const js=document.createElement('script');
+  js.src='assets/js/home.js?v=mobile-motion-3';
+  document.body.appendChild(js);
+ }
+ if(reel.open)reel.addEventListener('close',gallery,{once:true});
+ else gallery();
+})();
+</script>
 <footer class="foot" id="contact">
 <span class="k">Contact</span>
 <div class="big"><a href="mailto:hyelimdesign@gmail.com">hyelimdesign@gmail.com</a><a href="https://www.linkedin.com/in/lim-choi-21912183/" rel="noopener" target="_blank">linkedin</a><a href="https://www.limchoi.com/" rel="noopener" target="_blank">limchoi.com</a></div>
