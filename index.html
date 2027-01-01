@@ -61,6 +61,8 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 #reel26:after{content:"";position:absolute;inset:0 0 auto;height:112px;pointer-events:none;background:linear-gradient(#000a,transparent);transition:opacity .36s}
 .hdr:is(.solid,.open) + main #reel26:after{opacity:0}
 #reel26 .tools{z-index:1}
+#reel26 #resume26{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;min-height:48px;color:#111;background:white;padding:0 24px;border-radius:30px;box-shadow:0 1px 12px #0003;font-size:14px}
+#resume26[hidden]{display:none}
 #reel26[data-format="tall"] .tools{bottom:max(38px,calc(100% - 100svh + 16px))}
 #intro26 .lead{max-width:24em;text-wrap:balance}
 #intro26 .sub{max-width:64ch;text-wrap:pretty}
@@ -78,7 +80,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
 <video playsinline loop tabindex="0" role="button" preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
-<div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
+<button id="resume26" type="button" hidden>▶ &nbsp; Play showreel</button><div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
 <noscript><a href="assets/reel/edge26.mp4">Play showreel</a></noscript>
 </div>
 <script>
@@ -89,6 +91,20 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  paintHeader();
  window.addEventListener('scroll',paintHeader,{passive:true});
  window.addEventListener('pageshow',paintHeader);
+ const resume=document.getElementById('resume26');
+ let timeout;
+ function watch(){
+  clearTimeout(timeout);
+  timeout=setTimeout(()=>{
+   if(!visible||paused||(!v.paused&&v.readyState>=3))return;
+   if(choice===0)fallback();else resume.hidden=false;
+  },6500);
+ }
+ function fallback(){
+  clearTimeout(timeout);
+  if(choice>=files.length-1){resume.hidden=false;return}
+  serial++;choice++;select();if(visible&&!paused)start();
+ }
  const link=navigator.connection;
  const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType));
  const portrait=matchMedia('(orientation:portrait)');
@@ -120,31 +136,40 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  }
  async function start(){
   const id=++serial;
+  resume.hidden=true;
+  watch();
   if(v.error)v.load();
   v.muted=!wantsSound;
   try{await v.play()}catch(err){
    if(id!==serial||paused||!visible)return;
-   if(err.name==='NotAllowedError'&&!v.muted){
+   if(!v.muted&&!v.error){
     v.muted=true;sync();
-    try{await v.play()}catch{}
+    try{await v.play()}catch{if(id===serial){clearTimeout(timeout);resume.hidden=false}}
    }
   }
+  if(id===serial&&v.paused)resume.hidden=false;
   sync();
  }
- function stop(){serial++;v.pause();sync()}
+ function stop(){clearTimeout(timeout);serial++;v.pause();sync()}
  function togglePlayback(){
   paused=!v.paused;
-  if(paused)stop();else start();
+  if(paused){stop();resume.hidden=false}else start();
  };
  sound.onclick=()=>{
+  if(v.paused&&resume.hidden===false){wantsSound=true;paused=false;start();return}
   wantsSound=v.muted;v.muted=!wantsSound;sync();
   if(!v.muted&&v.paused){paused=false;start()}
  };
  v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else togglePlayback()};
  v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}};
- v.onplay=v.onpause=v.onvolumechange=sync;
+ resume.onclick=()=>{paused=false;start()};
+ v.onplay=v.onvolumechange=sync;
+ v.onpause=()=>{sync();if(visible&&!document.hidden)resume.hidden=false};
+ v.onplaying=()=>{clearTimeout(timeout);resume.hidden=true;sync()};
+ v.onwaiting=()=>{if(visible&&!paused)watch()};
+ window.addEventListener('pageshow',e=>{if(e.persisted&&visible&&!paused)start()});
  v.onerror=()=>{
-  if(choice<files.length-1){choice++;select();if(visible&&!paused)start()}else sync();
+  fallback();sync();
  };
  layout();
  v.muted=false;start();
