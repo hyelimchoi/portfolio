@@ -39,8 +39,16 @@
 #reel26 button{height:44px;padding:0 20px;font-size:12px;letter-spacing:.02em;text-transform:none}
 #reel26 .tools:before{content:"";order:1;height:14px;width:1px;background:#ffffff55}
 #sound26{order:2}
+#down26{order:3;display:grid;place-items:center;width:46px;height:44px;padding-right:4px;position:relative}
+#down26:before{content:"";position:absolute;left:0;height:14px;border-left:1px solid #ffffff55}
+#down26 svg{animation:hint26 2.4s ease-in-out infinite}
+@keyframes hint26{0%,55%,100%{transform:translateY(-1px)}75%{transform:translateY(3px)}}
+#intro26{scroll-margin-top:56px}
+@media(prefers-reduced-motion:reduce){#down26 svg{animation:none}}
+@media(max-width:600px){#reel26 button{padding:0 12px}}
 #sound26:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff2929;margin-right:8px;vertical-align:2px}
 #sound26[aria-pressed=false]:before{background:white}
+#sound26[data-waiting]:before{background:#ff2929;box-shadow:0 0 0 4px #ff29292e}
 .stage .intro{padding:clamp(30px,4vw,68px) var(--pad) 0}
 .stage .sbar{margin-top:clamp(32px,5vw,80px)}
 #reel26[data-format="wide"]{aspect-ratio:16/9}
@@ -58,7 +66,7 @@
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
 <video playsinline loop preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
-<div class="tools"><button type="button" id="play26">Play</button><button type="button" id="sound26" aria-pressed="true">Sound on</button></div>
+<div class="tools"><button type="button" id="play26">Play</button><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
 <noscript><a href="assets/reel/cinema.mp4">Play showreel</a></noscript>
 </div>
 <script>
@@ -78,16 +86,25 @@
   choice=light?(portrait.matches?2:1):0;
   select();
  }
- let paused=false,visible=true,serial=0;
+ let paused=false,visible=true,serial=0,wantsSound=true;
+ document.getElementById('down26').onclick=e=>{
+  e.preventDefault();
+  const intro=document.getElementById('intro26');
+  intro.focus({preventScroll:true});
+  intro.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+ };
  function sync(){
   play.textContent=v.paused?'Play':'Pause';
-  sound.textContent=v.muted?'Enable sound':'Sound on';
+  const waiting=wantsSound&&v.muted;
+  sound.toggleAttribute('data-waiting',waiting);
+  sound.textContent=waiting?(matchMedia('(pointer:coarse)').matches?'Tap for sound':'Click for sound'):v.muted?'Sound off':'Sound on';
   sound.setAttribute('aria-pressed',String(!v.muted));
   sound.setAttribute('aria-label',v.muted?'Enable sound':'Mute sound');
  }
  async function start(){
   const id=++serial;
   if(v.error)v.load();
+  v.muted=!wantsSound;
   try{await v.play()}catch(err){
    if(id!==serial||paused||!visible)return;
    if(err.name==='NotAllowedError'&&!v.muted){
@@ -103,10 +120,10 @@
   if(paused)stop();else start();
  };
  sound.onclick=()=>{
-  v.muted=!v.muted;sync();
+  wantsSound=v.muted;v.muted=!wantsSound;sync();
   if(!v.muted&&v.paused){paused=false;start()}
  };
- v.onclick=()=>{if(v.muted)sound.click();else play.click()};
+ v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else play.click()};
  v.onplay=v.onpause=v.onvolumechange=sync;
  v.onerror=()=>{
   if(choice<files.length-1){choice++;select();if(visible&&!paused)start()}else sync();
@@ -121,16 +138,16 @@
  });
  function update(){
   const r=box.getBoundingClientRect();
-  const next=!document.hidden&&r.bottom>0&&r.top<innerHeight;
+  const next=!document.hidden&&r.bottom>57&&r.top<innerHeight;
   if(visible===next)return;
   visible=next;
   if(!visible)stop();else if(!paused)start();
  }
- new IntersectionObserver(update).observe(box);
+ new IntersectionObserver(update,{rootMargin:'-57px 0px 0px 0px'}).observe(box);
  document.addEventListener('visibilitychange',update);
 })();
 </script>
-<div class="intro">
+<div class="intro" id="intro26" tabindex="-1">
 <h1 class="lead">I’m an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai.</h1>
 <p class="sub">My work spans 15 years, from installations in Seoul to apps in Tokyo. Today, my instrument cluster designs are in production across several Ninebot series.</p>
 <p class="ct"><a href="mailto:hyelimdesign@gmail.com">hyelimdesign@gmail.com</a><a href="https://www.linkedin.com/in/lim-choi-21912183/" rel="noopener" target="_blank">LinkedIn</a></p>
