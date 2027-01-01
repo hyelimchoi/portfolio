@@ -2,17 +2,34 @@
   const strip=document.getElementById('strip'),prev=document.getElementById('prev'),next=document.getElementById('next');
   if(!strip||!prev||!next)return;
   const vertical=matchMedia('(max-width:767px), (hover:none) and (pointer:coarse) and (max-width:950px) and (max-height:600px)');
+  const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const clips=Array.from(strip.querySelectorAll('video.auto'));
   const states=new Map();
   function showButton(v,show){
     const button=v.closest('.work-card').querySelector('.preview-play');
-    if(button)button.hidden=!show;
+    if(button)button.hidden=!show||states.get(v).animation;
   }
   function clearPending(s){clearTimeout(s.timer);s.timer=0;}
+  function poster(v){return v.closest('.img').querySelector('img');}
+  function useAnimation(v){
+    const s=states.get(v),img=poster(v);
+    if(!v.dataset.animatedSrc||s.fallbackFailed)return false;
+    if(!s.animation){
+      s.animation=true;s.pending=false;clearPending(s);
+      v.classList.add('using-animation');v.autoplay=false;v.pause();
+      if(v.getAttribute('src')){v.removeAttribute('src');v.load();}
+      showButton(v,false);
+    }
+    if(s.visible&&!document.hidden&&img.getAttribute('src')!==v.dataset.animatedSrc)img.src=v.dataset.animatedSrc;
+    return true;
+  }
   function play(v,manual){
     const s=states.get(v);
     if(!s.visible||document.hidden)return;
-    if(s.blocked&&!manual){showButton(v,true);return;}
+    if(!manual&&(s.animation||(appleMobile&&vertical.matches)||s.blocked)){
+      if(useAnimation(v))return;
+      if(s.blocked){showButton(v,true);return;}
+    }
     if(s.pending)return;
     v.defaultMuted=true;v.muted=true;v.playsInline=true;
     v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
@@ -20,14 +37,22 @@
     if(!v.getAttribute('src'))v.src=v.dataset.src;
     s.pending=true;s.blocked=false;
     clearPending(s);
-    s.timer=setTimeout(()=>{if(s.visible&&(v.paused||v.readyState<2))showButton(v,true);},2800);
+    s.timer=setTimeout(()=>{
+      if(s.visible&&(v.paused||v.readyState<2)){
+        if(!vertical.matches||!useAnimation(v))showButton(v,true);
+      }
+    },3200);
     const attempt=v.play();
     if(attempt&&attempt.then)attempt.then(()=>{
       s.pending=false;
-      if(!s.visible||document.hidden)v.pause();
+      if(s.animation||!s.visible||document.hidden)v.pause();
     }).catch(err=>{
       s.pending=false;clearPending(s);
-      if(s.visible&&!document.hidden){s.blocked=err.name==='NotAllowedError';showButton(v,true);}
+      if(s.animation)return;
+      if(s.visible&&!document.hidden){
+        s.blocked=err.name==='NotAllowedError';
+        if(!vertical.matches&&!s.blocked||!useAnimation(v))showButton(v,true);
+      }
     });
     else s.pending=false;
   }
@@ -36,21 +61,28 @@
     if(s.visible===visible)return;
     s.visible=visible;
     if(visible)play(v,false);
-    else{clearPending(s);v.pause();showButton(v,false);}
+    else{clearPending(s);v.pause();if(s.animation)poster(v).src=v.getAttribute('poster');showButton(v,false);}
   }
   clips.forEach(v=>{
-    const s={visible:false,pending:false,blocked:false,timer:0};states.set(v,s);
+    const s={visible:false,pending:false,blocked:false,timer:0,animation:false,fallbackFailed:false};states.set(v,s);
     v.defaultMuted=true;v.muted=true;v.playsInline=true;
+    poster(v).addEventListener('error',()=>{
+      const img=poster(v);
+      if(!s.animation||img.getAttribute('src')!==v.dataset.animatedSrc)return;
+      s.animation=false;s.fallbackFailed=true;
+      img.src=v.getAttribute('poster');v.classList.remove('using-animation');
+      if(s.visible)showButton(v,true);
+    });
     v.addEventListener('playing',()=>{
       s.pending=false;clearPending(s);
-      if(!s.visible||document.hidden){v.pause();return;}
+      if(s.animation||!s.visible||document.hidden){v.pause();return;}
       s.blocked=false;showButton(v,false);
     });
-    v.addEventListener('error',()=>{s.pending=false;clearPending(s);if(s.visible)showButton(v,true);});
-    v.addEventListener('pause',()=>{if(s.visible&&!document.hidden&&!s.pending)showButton(v,true);});
+    v.addEventListener('error',()=>{s.pending=false;clearPending(s);if(s.visible&&!s.animation){if(!vertical.matches||!useAnimation(v))showButton(v,true);}});
+    v.addEventListener('pause',()=>{if(s.visible&&!document.hidden&&!s.pending&&!s.animation){if(!vertical.matches||!useAnimation(v))showButton(v,true);}});
     const button=v.closest('.work-card').querySelector('.preview-play');
     button.addEventListener('click',e=>{
-      e.stopPropagation();s.visible=true;s.pending=false;
+      e.stopPropagation();s.visible=true;s.pending=false;s.animation=false;v.classList.remove('using-animation');poster(v).src=v.getAttribute('poster');
       if(v.error){v.removeAttribute('src');v.load();}
       play(v,true);
     });
@@ -62,7 +94,7 @@
     const check=()=>clips.forEach(v=>{const r=v.getBoundingClientRect();const overlap=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0));setVisible(v,overlap>=r.width*r.height*.18&&overlap>0);});
     addEventListener('scroll',check,{passive:true,capture:true});addEventListener('resize',check);check();
   }
-  document.addEventListener('visibilitychange',()=>clips.forEach(v=>{if(document.hidden){clearPending(states.get(v));v.pause();}else if(states.get(v).visible)play(v,false);}));
+  document.addEventListener('visibilitychange',()=>clips.forEach(v=>{if(document.hidden){clearPending(states.get(v));v.pause();if(states.get(v).animation)poster(v).src=v.getAttribute('poster');}else if(states.get(v).visible)play(v,false);}));
   addEventListener('pageshow',()=>clips.forEach(v=>{if(states.get(v).visible)play(v,false);}));
 
   // Desktop retains its horizontal gallery. On phones the page scrolls normally.

@@ -147,3 +147,6 @@
   #strip .archive-card{display:none}
   html.mo #strip .case:not(.in){opacity:1;transform:none}
 }
+
+/* Animated WebP uses the identical preview footage without video autoplay permission. */
+.strip .case video.pv.using-animation{visibility:hidden;opacity:0!important}
