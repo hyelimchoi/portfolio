@@ -33,9 +33,9 @@
 </style></head>
 <body>
 <style>
-#reel26{position:relative;width:100%;margin-top:56px;flex:none;background:black;color:white;aspect-ratio:16/9;max-height:calc(100svh - 56px)}
-#reel26 video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}
-#reel26 .tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101010cf;border:1px solid #ffffff40;border-radius:28px;backdrop-filter:blur(12px);white-space:nowrap}
+#reel26{position:relative;width:100%;margin-top:56px;flex:none;background:black;color:white;aspect-ratio:2/1}
+#reel26 video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+#reel26 .tools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom),calc(100% - 100svh + 72px));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101010cf;border:1px solid #ffffff40;border-radius:28px;backdrop-filter:blur(12px);white-space:nowrap}
 #reel26 button{height:44px;padding:0 20px;font-size:12px;letter-spacing:.02em;text-transform:none}
 #reel26 .tools:before{content:"";order:1;height:14px;width:1px;background:#ffffff55}
 #sound26{order:2}
@@ -43,8 +43,10 @@
 #sound26[aria-pressed=false]:before{background:white}
 .stage .intro{padding:clamp(30px,4vw,68px) var(--pad) 0}
 .stage .sbar{margin-top:clamp(32px,5vw,80px)}
-@media(orientation:portrait){#reel26{aspect-ratio:9/16}}
-@media(max-width:767px){#reel26{margin-top:52px;max-height:calc(100svh - 52px)}}
+#reel26[data-format="wide"]{aspect-ratio:16/9}
+#reel26[data-format="tall"]{aspect-ratio:9/16}
+@media(orientation:portrait){#reel26:not([data-format]){aspect-ratio:9/16}}
+@media(max-width:767px){#reel26{margin-top:52px}}
 </style>
 <a class="skip" href="#content">Skip to content</a>
 <header class="hdr">
@@ -57,14 +59,25 @@
 <div id="reel26" aria-label="2026 showreel" role="region">
 <video playsinline loop preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
 <div class="tools"><button type="button" id="play26">Play</button><button type="button" id="sound26" aria-pressed="true">Sound on</button></div>
-<noscript><a href="assets/reel/wide-hd.mp4">Play showreel</a></noscript>
+<noscript><a href="assets/reel/cinema.mp4">Play showreel</a></noscript>
 </div>
 <script>
 (()=>{
  const box=document.getElementById('reel26'),v=box.querySelector('video'),sound=document.getElementById('sound26'),play=document.getElementById('play26');
  const link=navigator.connection;
- const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType) || (link.downlink>0 && link.downlink<5));
- const base='assets/reel/'+(matchMedia('(orientation:portrait)').matches?'tall':'wide');
+ const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType));
+ const portrait=matchMedia('(orientation:portrait)');
+ let files,choice;
+ function select(){
+  const name=files[choice];
+  box.dataset.format=name.startsWith('tall')?'tall':name.startsWith('wide')?'wide':'cinema';
+  v.src='assets/reel/'+name+'.mp4';
+ }
+ function layout(){
+  files=portrait.matches?['tall-hq','tall-hd','tall']:['cinema','cinema-lite','wide'];
+  choice=light?(portrait.matches?2:1):0;
+  select();
+ }
  let paused=false,visible=true,serial=0;
  function sync(){
   play.textContent=v.paused?'Play':'Pause';
@@ -95,9 +108,17 @@
  };
  v.onclick=()=>{if(v.muted)sound.click();else play.click()};
  v.onplay=v.onpause=v.onvolumechange=sync;
- v.onerror=()=>{if(v.src.endsWith('-hd.mp4')){v.src=base+'.mp4';if(visible&&!paused)start()}else sync()};
- v.src=base+(light?'':'-hd')+'.mp4';
+ v.onerror=()=>{
+  if(choice<files.length-1){choice++;select();if(visible&&!paused)start()}else sync();
+ };
+ layout();
  v.muted=false;start();
+ portrait.addEventListener('change',()=>{
+  const time=v.currentTime;
+  serial++;layout();
+  v.onloadedmetadata=()=>{v.onloadedmetadata=null;if(time<v.duration)v.currentTime=time};
+  if(visible&&!paused)start();
+ });
  function update(){
   const r=box.getBoundingClientRect();
   const next=!document.hidden&&r.bottom>0&&r.top<innerHeight;
