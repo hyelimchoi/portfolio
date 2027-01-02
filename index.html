@@ -82,10 +82,10 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 <main id="content">
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
-<picture id="motion26" aria-hidden="true"><source media="(max-width: 700px), (max-width: 1024px) and (pointer: coarse)" srcset="assets/reel/vertical07-motion.webp"><img src="assets/reel/edge07-motion.webp" alt="" fetchpriority="high"></picture>
+<picture id="motion26" aria-hidden="true"><source media="(max-width: 700px), (max-width: 1024px) and (pointer: coarse)" srcset="assets/reel/vertical07-loop.webp"><img src="assets/reel/edge07-motion.webp" alt="" fetchpriority="high"></picture>
 <video autoplay muted playsinline webkit-playsinline loop tabindex="0" role="button" preload="auto" aria-label="2026 HMI design showreel"></video>
 <button id="resume26" type="button" hidden>▶ &nbsp; Play showreel</button><div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
-<noscript><a href="assets/reel/edge07.mp4">Play showreel</a></noscript>
+<noscript><a style="position:absolute;bottom:10%;left:40%;z-index:4" href="assets/reel/vertical07-mobile.mp4">Play showreel</a></noscript>
 </div>
 <script>
 (()=>{
@@ -101,7 +101,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   clearTimeout(timeout);
   timeout=setTimeout(()=>{
    if(!visible||paused||document.hidden)return;
-   if(!v.paused && v.currentTime>=0.04 && v.currentTime!==lastTime){
+   if(!v.requestVideoFrameCallback && v.readyState>=2 && !v.paused && v.currentTime>=0.04 && v.currentTime!==lastTime){
     showFrame();return;
    }
    fallback();
@@ -111,7 +111,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   clearTimeout(timeout);
   if(!visible||paused)return;
   box.classList.remove('hasFrames');
-  if(choice>=files.length-1){resume.hidden=false;return}
+  if(choice>=files.length-1){resume.hidden=false;sync();return}
   serial++;choice++;select();start();
  }
  const link=navigator.connection;
@@ -123,12 +123,15 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   box.dataset.format=name.startsWith('tall')||name.startsWith('vertical')?'tall':name.startsWith('wide')?'wide':'cinema';
   box.classList.remove('hasFrames');
   lastTime=-1;
+  v.playsInline=true;
+  v.defaultMuted=true;
+  v.muted=true;
   v.autoplay=!paused&&visible;
   v.src='assets/reel/'+name;
  }
  function layout(){
   const stem=portrait.matches?'vertical07':'edge07';
-  const compact=stem+'-lite.mp4', hd=stem+'.mp4';
+  const compact=stem+'-lite.mp4', hd=portrait.matches?'vertical07-mobile.mp4':stem+'.mp4';
   files=light?[compact,hd]:[hd,compact];
   choice=0;
   select();
@@ -148,12 +151,13 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   sound.setAttribute('aria-pressed',String(!v.muted));
   sound.setAttribute('aria-label',v.muted?'Enable sound':'Mute sound');
  }
- async function start(){
+ async function start(gesture=false){
   const id=++serial;
   resume.hidden=true;
   watch();
   if(v.error)v.load();
-  v.muted=!wantsSound;
+  v.muted=!wantsSound || (portrait.matches && !gesture);
+  sync();
   try{await v.play()}catch(err){
    if(id!==serial||paused||!visible)return;
    if(err.name==='NotAllowedError'&&!v.muted){
@@ -171,16 +175,17 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  function stop(){clearTimeout(timeout);serial++;v.autoplay=false;v.pause();sync()}
  function togglePlayback(){
   paused=!v.paused;
-  if(paused){stop();resume.hidden=false}else start();
+  if(paused){stop();resume.hidden=false}else start(true);
  };
  sound.onclick=()=>{
-  if(v.paused&&resume.hidden===false){wantsSound=true;paused=false;start();return}
+  if(v.paused){wantsSound=true;paused=false;start(true);return}
   wantsSound=v.muted;v.muted=!wantsSound;sync();
   if(v.paused){paused=false;start()}
  };
  v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else togglePlayback()};
  v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}};
- resume.onclick=()=>{paused=false;if(v.error||choice===files.length-1){choice=0;select()}start()};
+ window.addEventListener('focus',()=>{if(visible&&!paused&&v.paused&&resume.hidden)start()});
+ resume.onclick=()=>{paused=false;if(v.error){choice=0;select()}start(true)};
  v.onplay=v.onvolumechange=sync;
  v.onpause=()=>{sync();if(visible&&!document.hidden)resume.hidden=false};
  function showFrame(){
@@ -189,15 +194,27 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   lastTime=v.currentTime;
   box.classList.add('hasFrames');resume.hidden=true;watch();
  }
- v.ontimeupdate=showFrame;
- v.onplaying=()=>{resume.hidden=true;sync();if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(showFrame)};
+ let frameID;
+ function followFrame(){
+  if(v.paused || !visible || paused)return;
+  showFrame();
+  frameID=v.requestVideoFrameCallback(followFrame);
+ }
+ if(!v.requestVideoFrameCallback)v.ontimeupdate=showFrame;
+ v.onplaying=()=>{
+  resume.hidden=true;sync();
+  if(v.requestVideoFrameCallback){
+   if(frameID!=null && v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(frameID);
+   frameID=v.requestVideoFrameCallback(followFrame);
+  }
+ };
  v.onwaiting=()=>{if(visible&&!paused&&!box.classList.contains('hasFrames'))watch()};
  window.addEventListener('pageshow',e=>{if(e.persisted&&visible&&!paused)start()});
  v.onerror=()=>{
   fallback();sync();
  };
  layout();
- v.muted=false;start();
+ start();
  portrait.addEventListener('change',()=>{
   const time=v.currentTime;
   serial++;layout();
@@ -259,5 +276,3 @@ document.querySelectorAll('#fields26 video').forEach(v=>{
 <script src="assets/js/site.js"></script>
 <script src="assets/js/motion.js"></script>
 </body></html>
-
-
