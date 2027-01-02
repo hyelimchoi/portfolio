@@ -61,10 +61,10 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 #reel26:after{content:"";position:absolute;inset:0 0 auto;height:112px;pointer-events:none;background:linear-gradient(#000a,transparent);transition:opacity .36s}
 .hdr:is(.solid,.open) + main #reel26:after{opacity:0}
 #motion26,#motion26 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-#reel26:not(.hasFrames) video{opacity:0}
+#reel26:not(.hasFrames) #motion26{z-index:1}
 #reel26.hasFrames #motion26{display:none}
-#reel26 .tools{z-index:1}
-#reel26 #resume26{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;min-height:48px;color:#111;background:white;padding:0 24px;border-radius:30px;box-shadow:0 1px 12px #0003;font-size:14px}
+#reel26 .tools,#reel26:after{z-index:2}
+#reel26 #resume26{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;min-height:48px;color:#111;background:white;padding:0 24px;border-radius:30px;box-shadow:0 1px 12px #0003;font-size:14px}
 #resume26[hidden]{display:none}
 #reel26[data-format="tall"] .tools{bottom:max(38px,calc(100% - 100svh + 16px))}
 #intro26 .lead{max-width:24em;text-wrap:balance}
@@ -83,7 +83,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
 <picture id="motion26" aria-hidden="true"><source media="(orientation:portrait)" srcset="assets/reel/vertical26-motion.webp"><img src="assets/reel/edge26-motion.webp" alt="" fetchpriority="high"></picture>
-<video playsinline webkit-playsinline loop tabindex="0" role="button" preload="auto" poster="assets/reel/flow-cover.jpg" aria-label="2026 HMI design showreel"></video>
+<video autoplay muted playsinline webkit-playsinline loop tabindex="0" role="button" preload="auto" aria-label="2026 HMI design showreel"></video>
 <button id="resume26" type="button" hidden>▶ &nbsp; Play showreel</button><div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
 <noscript><a href="assets/reel/edge26.mp4">Play showreel</a></noscript>
 </div>
@@ -96,18 +96,23 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  window.addEventListener('scroll',paintHeader,{passive:true});
  window.addEventListener('pageshow',paintHeader);
  const resume=document.getElementById('resume26');
- let timeout;
+ let timeout, lastTime=-1;
  function watch(){
   clearTimeout(timeout);
   timeout=setTimeout(()=>{
-   if(!visible||paused||(!v.paused&&v.readyState>=3))return;
-   if(choice<files.length-1)fallback();else resume.hidden=false;
-  },6500);
+   if(!visible||paused||document.hidden)return;
+   if(!v.paused && v.currentTime>=0.04 && v.currentTime!==lastTime){
+    showFrame();return;
+   }
+   fallback();
+  },5000);
  }
  function fallback(){
   clearTimeout(timeout);
-  box.classList.remove('hasFrames');if(choice>=files.length-1){resume.hidden=false;return}
-  serial++;choice++;select();if(visible&&!paused)start();
+  if(!visible||paused)return;
+  box.classList.remove('hasFrames');
+  if(choice>=files.length-1){resume.hidden=false;return}
+  serial++;choice++;select();start();
  }
  const link=navigator.connection;
  const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType));
@@ -117,12 +122,19 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   const name=files[choice];
   box.dataset.format=name.startsWith('tall')||name.startsWith('vertical')?'tall':name.startsWith('wide')?'wide':'cinema';
   box.classList.remove('hasFrames');
+  lastTime=-1;
+  v.autoplay=!paused&&visible;
   v.src='assets/reel/'+name;
  }
  function layout(){
   const stem=portrait.matches?'vertical26':'edge26';
-  files=light?[stem+'-lite.mp4']:[stem+'.mp4',stem+'-lite.mp4'];
-  if(v.canPlayType('video/webm; codecs="vp9, opus"'))files.push(stem+'.webm');
+  const compact=stem+'-lite.mp4', hd=stem+'.mp4', webm=stem+'.webm';
+  const vp9=v.canPlayType('video/webm; codecs="vp9, opus"');
+  files=light?[compact,hd]:[hd,compact];
+  if(vp9){
+   if(!portrait.matches&&!light)files.unshift(webm);
+   else files.push(webm);
+  }
   choice=0;
   select();
  }
@@ -149,15 +161,19 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   v.muted=!wantsSound;
   try{await v.play()}catch(err){
    if(id!==serial||paused||!visible)return;
-   if(!v.muted&&!v.error){
+   if(err.name==='NotAllowedError'&&!v.muted){
     v.muted=true;sync();
-    try{await v.play()}catch{if(id===serial){clearTimeout(timeout);resume.hidden=false}}
+    try{await v.play()}catch(e){
+     if(id===serial&&e.name==='NotAllowedError'){clearTimeout(timeout);resume.hidden=false}
+    }
+   }else if(err.name==='NotAllowedError'){
+    clearTimeout(timeout);resume.hidden=false;
    }
   }
   if(id===serial&&v.paused)resume.hidden=false;
   sync();
  }
- function stop(){clearTimeout(timeout);serial++;v.pause();sync()}
+ function stop(){clearTimeout(timeout);serial++;v.autoplay=false;v.pause();sync()}
  function togglePlayback(){
   paused=!v.paused;
   if(paused){stop();resume.hidden=false}else start();
@@ -165,20 +181,22 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  sound.onclick=()=>{
   if(v.paused&&resume.hidden===false){wantsSound=true;paused=false;start();return}
   wantsSound=v.muted;v.muted=!wantsSound;sync();
-  if(!v.muted&&v.paused){paused=false;start()}
+  if(v.paused){paused=false;start()}
  };
  v.onclick=()=>{if(wantsSound&&v.muted)sound.click();else togglePlayback()};
  v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();v.click()}};
- resume.onclick=()=>{paused=false;if(v.error){choice=0;select()}start()};
+ resume.onclick=()=>{paused=false;if(v.error||choice===files.length-1){choice=0;select()}start()};
  v.onplay=v.onvolumechange=sync;
  v.onpause=()=>{sync();if(visible&&!document.hidden)resume.hidden=false};
  function showFrame(){
   if(v.paused||v.readyState<2||!visible||v.currentTime<0.04)return;
-  box.classList.add('hasFrames');clearTimeout(timeout);resume.hidden=true;
+  if(lastTime===v.currentTime)return;
+  lastTime=v.currentTime;
+  box.classList.add('hasFrames');resume.hidden=true;watch();
  }
  v.ontimeupdate=showFrame;
  v.onplaying=()=>{resume.hidden=true;sync();if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(showFrame)};
- v.onwaiting=()=>{if(visible&&!paused){box.classList.remove('hasFrames');watch()}};
+ v.onwaiting=()=>{if(visible&&!paused&&!box.classList.contains('hasFrames'))watch()};
  window.addEventListener('pageshow',e=>{if(e.persisted&&visible&&!paused)start()});
  v.onerror=()=>{
   fallback();sync();
@@ -203,9 +221,9 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 })();
 </script>
 <div class="intro" id="intro26" tabindex="-1">
-<h1 class="lead">I’m an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai.</h1>
-<p class="sub">For the X CRUISER, I drew the corners of the display to echo the shape of the headlight. Segway adopted the design as the starting point for its motorcycle interfaces.</p>
-<p class="sub">I also have a habit of laying different models side by side. That’s how I noticed the same symbols changing from one bike to the next, and why I proposed a shared set of handlebar icons.</p>
+<h1 class="lead">I design motorcycle dashboards. Sometimes that means drawing a typeface.</h1>
+<p class="sub">I’m an HMI designer at <span style="white-space:nowrap">Segway-Ninebot</span> in Shanghai. I kept noticing the lettering change between our dashboard designs and the films we made to show them.</p>
+<p class="sub">I wanted the two to feel like they belonged to the same bike. So I proposed and drew <a href="projects/09/index.html" style="text-decoration:underline;text-underline-offset:3px">Segway Sans</a>.</p>
 <p class="ct"><a href="mailto:hyelimdesign@gmail.com">hyelimdesign@gmail.com</a><a href="https://www.linkedin.com/in/lim-choi-21912183/" rel="noopener" target="_blank">LinkedIn</a></p>
 </div>
 <div><div class="sbar"><span>Selected work</span><span class="ctl"><button aria-label="Previous work" class="ar" id="prev">←</button><button aria-label="Next work" class="ar" id="next">→</button></span></div>
