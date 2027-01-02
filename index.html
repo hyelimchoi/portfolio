@@ -53,7 +53,7 @@
 .stage .sbar{margin-top:clamp(32px,5vw,80px)}
 #reel26[data-format="wide"]{aspect-ratio:16/9}
 #reel26[data-format="tall"]{aspect-ratio:9/16}
-@media(orientation:portrait){#reel26:not([data-format]){aspect-ratio:9/16}}
+@media(max-width: 700px), (max-width: 1024px) and (pointer: coarse){#reel26:not([data-format]){aspect-ratio:9/16}}
 body .hdr{background:transparent;color:white!important;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .36s ease,color .32s ease}
 body .hdr .name img{filter:brightness(0) invert(1);transition:filter .32s ease}
 body .hdr:is(.solid,.open){background:#fff;color:#111!important}
@@ -82,10 +82,10 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 <main id="content">
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
-<picture id="motion26" aria-hidden="true"><source media="(orientation:portrait)" srcset="assets/reel/vertical26-motion.webp"><img src="assets/reel/edge26-motion.webp" alt="" fetchpriority="high"></picture>
+<picture id="motion26" aria-hidden="true"><source media="(max-width: 700px), (max-width: 1024px) and (pointer: coarse)" srcset="assets/reel/vertical07-motion.webp"><img src="assets/reel/edge07-motion.webp" alt="" fetchpriority="high"></picture>
 <video autoplay muted playsinline webkit-playsinline loop tabindex="0" role="button" preload="auto" aria-label="2026 HMI design showreel"></video>
 <button id="resume26" type="button" hidden>▶ &nbsp; Play showreel</button><div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
-<noscript><a href="assets/reel/edge26.mp4">Play showreel</a></noscript>
+<noscript><a href="assets/reel/edge07.mp4">Play showreel</a></noscript>
 </div>
 <script>
 (()=>{
@@ -116,7 +116,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
  }
  const link=navigator.connection;
  const light=link && (link.saveData || ['slow-2g','2g','3g'].includes(link.effectiveType));
- const portrait=matchMedia('(orientation:portrait)');
+ const portrait=matchMedia('(max-width: 700px), (max-width: 1024px) and (pointer: coarse)');
  let files,choice;
  function select(){
   const name=files[choice];
@@ -127,14 +127,9 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   v.src='assets/reel/'+name;
  }
  function layout(){
-  const stem=portrait.matches?'vertical26':'edge26';
-  const compact=stem+'-lite.mp4', hd=stem+'.mp4', webm=stem+'.webm';
-  const vp9=v.canPlayType('video/webm; codecs="vp9, opus"');
+  const stem=portrait.matches?'vertical07':'edge07';
+  const compact=stem+'-lite.mp4', hd=stem+'.mp4';
   files=light?[compact,hd]:[hd,compact];
-  if(vp9){
-   if(!portrait.matches&&!light)files.unshift(webm);
-   else files.push(webm);
-  }
   choice=0;
   select();
  }
