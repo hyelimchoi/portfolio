@@ -83,7 +83,7 @@ body .hdr:is(.solid,.open) .name img{filter:none}
 <main id="content">
 <section class="stage" id="stage">
 <div id="reel26" aria-label="2026 showreel" role="region">
-<picture id="motion26" aria-hidden="true"><source media="(max-width: 700px), (max-width: 1024px) and (pointer: coarse)" srcset="assets/reel/vertical20-loop.webp"><img src="assets/reel/edge20-loop.webp" alt="" fetchpriority="high"></picture>
+<picture id="motion26" aria-hidden="true"><source media="(max-width: 700px), (max-width: 1024px) and (pointer: coarse)" srcset="assets/reel/vertical22-loop.webp"><img src="assets/reel/edge20-loop.webp" alt="" fetchpriority="high"></picture>
 <video autoplay muted playsinline webkit-playsinline loop tabindex="0" role="button" preload="auto" aria-label="2026 HMI design showreel"></video>
 <div class="tools"><button type="button" id="sound26" aria-pressed="true">Sound on</button><a id="down26" href="#intro26" aria-label="Scroll to introduction and selected work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M4 12l8 8 8-8"/></svg></a></div>
 
@@ -135,8 +135,8 @@ body .hdr:is(.solid,.open) .name img{filter:none}
   v.src='assets/reel/'+name;
  }
  function layout(){
-  const stem=portrait.matches?'vertical20':'edge20';
-  const compact=stem+'-lite.mp4', hd=portrait.matches?'vertical20-mobile.mp4':stem+'.mp4';
+  const stem=portrait.matches?'vertical22':'edge20';
+  const compact=stem+'-lite.mp4', hd=portrait.matches?'vertical22-mobile.mp4':stem+'.mp4';
   files=light?[compact,hd]:[hd,compact];
   choice=0;
   select();
